@@ -85,6 +85,23 @@ test('handles tilde and longer fences without opening nested examples', () => {
   const r = scanMarkdown(doc);
   assert.deepEqual(r.findings.map(f=>[f.rule,f.line]),[['DP001',7]]);
 });
+test('shorter tilde fences do not close a longer shell block', () => {
+  for (const closing of ['~~~~', '~~~~~']) {
+    const markdown = [
+      '~~~~powershell',
+      'export APP_MODE=dev',
+      '~~~',
+      'source env.sh',
+      closing,
+      'export OUTSIDE=1',
+    ].join('\n');
+    assert.deepEqual(
+      scanMarkdown(markdown).findings.map(finding => [finding.rule, finding.line]),
+      [['DP001', 2], ['DP001', 4]],
+      closing,
+    );
+  }
+});
 test('unclosed fences are treated as fenced content through EOF', () => {
   assert.deepEqual(ids('```powershell\nexport X=y'), ['DP001']);
 });
