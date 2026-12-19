@@ -26,6 +26,24 @@ test('ignores non-shell, unlabeled fences and prose', () => {
 test('ignores comments and quoted examples', () => {
   assert.deepEqual(ids(fence('powershell','# export X=y\n"export X=y"')), []);
 });
+test('ignores a top-level HTML comment and preserves later markers and line numbers', () => {
+  const source = [
+    '   <!--',
+    fence('powershell', 'export APP_MODE=dev'),
+    '-->',
+    marker('visible'),
+    fence('powershell', 'export APP_MODE=dev'),
+    marker('visible'),
+    fence('bash', 'echo hi'),
+  ].join('\n');
+  const result = scanMarkdown(source);
+  assert.deepEqual(result.findings.map(f => [f.rule, f.line]), [['DP001', 8]]);
+  assert.deepEqual(result.steps, [{ step: 'visible', present: ['powershell', 'bash'], missing: [] }]);
+});
+test('does not treat comment delimiters inside a fence as Markdown comments', () => {
+  const source = [fence('powershell', '<!--\nexport APP_MODE=dev'), '<!--', fence('powershell', 'export HIDDEN=1')].join('\n');
+  assert.deepEqual(scanMarkdown(source).findings.map(f => [f.rule, f.line]), [['DP001', 3]]);
+});
 test('tracks paired setup variants, shell alias and CRLF', () => {
   const doc = [marker('init'),'',fence('bash','echo hi'),marker('init'),fence('pwsh','Write-Host hi')].join('\r\n');
   const r = scanMarkdown(doc);

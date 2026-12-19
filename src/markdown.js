@@ -8,6 +8,7 @@ export function parseMarkdown(markdown) {
   const markers = [];
   let pending = null;
   let fence = null;
+  let inComment = false;
 
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
@@ -24,10 +25,22 @@ export function parseMarkdown(markdown) {
       continue;
     }
 
+    if (inComment) {
+      if (line.includes('-->')) inComment = false;
+      continue;
+    }
+
     const marker = /^ {0,3}<!--\s*docmtrix:step\s+([a-zA-Z0-9][a-zA-Z0-9_-]*)\s*-->\s*$/.exec(line);
     if (marker) {
       pending = { id: marker[1], number };
       markers.push(pending);
+      continue;
+    }
+
+    const comment = /^ {0,3}<!--(.*)$/.exec(line);
+    if (comment) {
+      pending = null;
+      inComment = !comment[1].includes('-->');
       continue;
     }
 
