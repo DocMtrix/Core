@@ -39,8 +39,26 @@ node src/cli.js examples/problematic.md
 node src/cli.js --json examples/problematic.md
 ```
 
-Expected: three findings and exit status 1. To analyze several files, pass their
-paths explicitly. To list rules, use `node src/cli.js --list-rules`.
+The example reports three findings and exits with status 1. To list rules, use
+`node src/cli.js --list-rules`.
+
+To scan several files in one run, pass all their paths. Use `--json` to get one
+report. The same command works in Bash and PowerShell.
+
+```bash
+node src/cli.js --json examples/healthy.md examples/problematic.md
+echo "$?"
+```
+
+```powershell
+node src/cli.js --json examples/healthy.md examples/problematic.md
+Write-Output $LASTEXITCODE
+```
+
+The `files` array contains a report for each file, including files with zero
+findings. In this run, `totalFindings` is 3 and all findings belong to
+`examples/problematic.md`. The command exits with status 1 if any file has a
+finding, and 0 if the entire batch is clean. Omit `--json` for text output.
 
 ## Setup-step coverage
 
