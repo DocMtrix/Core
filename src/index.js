@@ -36,9 +36,12 @@ export function scanMarkdown(markdown, {
 
   for (const block of blocks) {
     if (block.step && coverage.has(block.step)) {
-      if (block.shell) coverage.get(block.step).shells.add(block.shell);
-      else add(block.number, 'DP004', `Setup step "${block.step}" has an unrecognized shell label.`,
-        'Use an explicit supported shell label.');
+      if (!block.shell) {
+        add(block.number, 'DP004', `Setup step "${block.step}" has an unrecognized shell label.`,
+          'Use an explicit supported shell label.');
+      } else if (block.lines.some(({ text }) => text.trim())) {
+        coverage.get(block.step).shells.add(block.shell);
+      }
     }
     if (!block.shell) continue;
     for (const { number, text } of block.lines) {

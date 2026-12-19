@@ -55,6 +55,15 @@ test('reports missing target on an opted-in step only', () => {
   assert.deepEqual(r.steps[0].missing,['powershell']);
   assert.deepEqual(r.findings.map(f=>f.rule),['DP005']);
 });
+test('empty and whitespace-only fences do not satisfy a required shell', () => {
+  for (const content of ['', ' \t\n  ']) {
+    const doc = [marker('init'), fence('bash', 'echo hi'),
+      marker('init'), fence('powershell', content)].join('\n');
+    const result = scanMarkdown(doc);
+    assert.deepEqual(result.steps, [{ step: 'init', present: ['bash'], missing: ['powershell'] }]);
+    assert.deepEqual(result.findings.map(f => f.rule), ['DP005']);
+  }
+});
 test('does not require variants for unmarked blocks', () => {
   assert.deepEqual(ids(fence('bash','echo hi')), []);
 });

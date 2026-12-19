@@ -62,7 +62,8 @@ $env:APP_MODE = "development"
 ````
 
 Both variants are present. Remove the PowerShell variant and DocMtrix reports
-the missing target. The default required targets are Bash and PowerShell; change
+the missing target. An empty or whitespace-only fence also leaves the target
+missing. The default required targets are Bash and PowerShell. Change
 them with `--require bash,sh,cmd`. Targets are shell labels, not operating
 systems: Bash can run on Windows, and PowerShell can run on Linux.
 
